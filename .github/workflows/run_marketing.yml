@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
     paths:
       - 'marketing/**'
+      - '.github/workflows/run_marketing.yml'
 
   pull_request:
     branches: [main, develop]
