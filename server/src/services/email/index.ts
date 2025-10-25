@@ -1,0 +1,47 @@
+import logger from '../../log';
+import { EmailAdapter, EmailService, EmailServiceSendPayload, EmailServiceStore } from '../../types';
+import { EmailClient, EmailTypes } from '../../types/enums';
+import { brevoService } from './brevo';
+import { nodemailerService } from './nodemailer';
+import { resendService } from './resend';
+import { sendgridService } from './sendgrid';
+import { getEmailHtml } from './templates';
+
+export function newEmailService(es: EmailServiceStore): EmailService {
+    async function send<T extends EmailTypes>(payload: EmailServiceSendPayload<T>): Promise<void> {
+        const { emailType, emailTypeParams, params, client } = payload;
+        const { emailService } = es.getEmailAdapter(client);
+
+        try {
+            params.html = await getEmailHtml(emailType, emailTypeParams);
+            await emailService.send(params);
+        } catch (error) {
+            logger.error(error, '[EmailService][SendEmail]');
+        }
+    }
+
+    return { send };
+}
+
+export function newEmailServiceStore(): EmailServiceStore {
+    function getEmailAdapter(client: EmailClient = EmailClient.Sendgrid): EmailAdapter {
+        switch (client) {
+            case EmailClient.Resend:
+                return { emailService: resendService() };
+
+            case EmailClient.Brevo:
+                return { emailService: brevoService() };
+
+            case EmailClient.Sendgrid:
+                return { emailService: sendgridService() };
+
+            case EmailClient.Nodemailer:
+            default:
+                return { emailService: nodemailerService() };
+        }
+    }
+
+    return { getEmailAdapter };
+}
+
+export const emailService = newEmailService(newEmailServiceStore());

@@ -1,0 +1,43 @@
+{
+  "name": "farqluxe",
+  "description": "Farq luxe online store",
+  "private": true,
+  "scripts": {
+    "format": "biome format .github database biome.json README.md",
+    "format:fix": "biome format --write .github database biome.json README.md",
+    "lint": "biome lint --error-on-warnings .github database biome.json README.md",
+    "lint:fix": "biome lint --write .github database biome.json README.md",
+    "dev": "concurrently \"bun run dev:server\" \"bun run dev:admin\" \"bun run dev:marketing\" \"bun run dev:dashboard\"",
+    "dev:admin": "cd admin && bun --env-file=.env.local run dev",
+    "dev:server": "cd server && bun --env-file=.env run dev",
+    "dev:marketing": "cd marketing && bun --env-file=.env run dev",
+    "dev:dashboard": "cd dashboard && bun --env-file=.env run dev",
+    "build": "bun run build:admin && bun run build:server && bun run build:dashboard && bun run build:marketing",
+    "build:admin": "cd admin && bun run build",
+    "build:dashboard": "cd dashboard && bun run build",
+    "build:marketing": "cd marketing && bun run build",
+    "build:server": "cd server && bun run type:check",
+    "install:all": "echo 'Use: bun install'",
+    "install:clean": "rm -rf node_modules admin/node_modules server/node_modules marketing/node_modules dashboard/node_modules bun.lock && bun install",
+    "clean": "rm -rf admin/dist admin/node_modules server/node_modules marketing/node_modules dashboard/node_modules node_modules",
+    "clean:all": "rm -rf node_modules admin/node_modules server/node_modules marketing/node_modules admin/dist server/dist marketing/dist dashboard/dist dashboard/node_modules  bun.lock",
+    "update": "bun update",
+    "update:all": "bun update && cd admin && bun update && cd ../server && bun update && cd ../marketing && bun update",
+    "outdated": "bun outdated"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0",
+    "@types/bun": "latest",
+    "concurrently": "^9.2.1"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "workspaces": [
+    "server",
+    "admin",
+    "marketing",
+    "dashboard",
+    "database"
+  ]
+}

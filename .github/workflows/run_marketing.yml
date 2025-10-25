@@ -1,0 +1,47 @@
+name: Run Marketing
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'marketing/**'
+
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'marketing/**'
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build App
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.0
+
+      - name: 📥 Install dependencies
+        working-directory: ./marketing
+        run: bun install
+
+      - name: 🔍 Run linting
+        working-directory: ./marketing
+        run: bun run lint
+
+      - name: 🏗️ Build application
+        working-directory: ./marketing
+        run: bun run build
+
+      - name: 📦 Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketing-build
+          path: marketing/dist/
+          retention-days: 7
